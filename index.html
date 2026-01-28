@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thread to Newsletter Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 2px dashed #ddd;
+            transition: all 0.3s ease;
+        }
+
+        .input-section:hover {
+            border-color: #3498db;
+            background: #f0f8ff;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 2px solid #e1e1e1;
+            border-radius: 10px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        input[type="url"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e1e1;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="url"]:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .url-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .convert-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 30px auto 0;
+            min-width: 200px;
+        }
+
+        .convert-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .convert-btn:active {
+            transform: translateY(0);
+        }
+
+        .convert-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .output-section {
+            margin-top: 40px;
+            display: none;
+        }
+
+        .titles-section {
+            background: #e8f5e8;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 5px solid #27ae60;
+        }
+
+        .titles-section h3 {
+            color: #27ae60;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .title-option {
+            background: white;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .title-option:hover {
+            border-color: #27ae60;
+            transform: translateX(5px);
+        }
+
+        .title-option.selected {
+            border-color: #27ae60;
+            background: #f0fff0;
+        }
+
+        .newsletter-section {
+            background: #fff;
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid #e1e1e1;
+        }
+
+        .newsletter-section h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+        }
+
+        .newsletter-content {
+            background: #fafafa;
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid #e1e1e1;
+            font-family: Georgia, serif;
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.8em;
+            font-weight: 700;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .copy-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            margin-left: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #229954;
+        }
+
+        .sample-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 15px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: background-color 0.3s ease;
+        }
+
+        .sample-btn:hover {
+            background: #c0392b;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            margin: 20px auto;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+            
+            .url-inputs {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+
+        .example-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .example-box h4 {
+            color: #d68910;
+            margin-bottom: 10px;
+        }
+
+        .example-thread {
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 13px;
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            border-left: 3px solid #f39c12;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧵→📧 Thread to Newsletter</h1>
+            <p>Convert your X threads into engaging Substack newsletters instantly</p>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <div class="example-box">
+                    <h4>💡 How to use:</h4>
+                    <p>Paste your X thread (numbered tweets like "1/" or "2.") and get a newsletter-ready format with SEO titles!</p>
+                    <button class="sample-btn" onclick="loadSample()">Try Sample Thread</button>
+                </div>
+
+                <div class="form-group">
+                    <label for="threadText">📝 Thread Content:</label>
+                    <textarea 
+                        id="threadText" 
+                        placeholder="Paste your X thread here...
+
+Example:
+🧵 Thread about productivity:
+
+1/ Most people think productivity is about doing more.
+
+2/ But the real secret is doing LESS of the wrong things.
+
+3/ Here's how I doubled my output while working 50% less..."
+                    ></textarea>
+                </div>
+
+                <div class="url-inputs">
+                    <div class="form-group">
+                        <label for="threadUrl">🔗 Thread URL (optional):</label>
+                        <input type="url" id="threadUrl" placeholder="https://x.com/user/status/123...">
+                    </div>
+                    <div class="form-group">
+                        <label for="newsletterUrl">📧 Newsletter Signup URL (optional):</label>
+                        <input type="url" id="newsletterUrl" placeholder="https://yoursubstack.com/subscribe">
+                    </div>
+                </div>
+
+                <button class="convert-btn" onclick="convertThread()">
+                    ✨ Convert to Newsletter
+                </button>
+            </div>
+
+            <div id="loading" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Converting your thread...</p>
+            </div>
+
+            <div id="output" class="output-section">
+                <div class="titles-section">
+                    <h3>📊 Title Suggestions <button class="copy-btn" onclick="copyTitles()">Copy All</button></h3>
+                    <div id="titles"></div>
+                </div>
+
+                <div class="newsletter-section">
+                    <h3>📧 Newsletter Content <button class="copy-btn" onclick="copyNewsletter()">Copy</button></h3>
+                    <div id="newsletter" class="newsletter-content"></div>
+                    
+                    <div class="stats">
+                        <div class="stat-item">
+                            <span id="wordCount" class="stat-number">0</span>
+                            <div class="stat-label">Words</div>
+                        </div>
+                        <div class="stat-item">
+                            <span id="readTime" class="stat-number">0</span>
+                            <div class="stat-label">Min Read</div>
+                        </div>
+                        <div class="stat-item">
+                            <span id="tweetCount" class="stat-number">0</span>
+                            <div class="stat-label">Tweets</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
